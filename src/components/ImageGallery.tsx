@@ -15,9 +15,9 @@ export default function ImageGallery({ images, name }: { images: string[]; name:
   return (
     <div>
       {/* Main image */}
-      <div className="group relative aspect-[4/3] overflow-hidden border border-slate-300 bg-white shadow-[0_22px_55px_rgba(19,33,44,0.12)]">
+      <div className="group relative aspect-square overflow-hidden border border-slate-300 bg-white shadow-[0_22px_55px_rgba(19,33,44,0.12)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={gallery[active]} alt={name} className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.02]"
+        <img src={gallery[active]} alt={name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
           onError={showPlaceholder} />
       </div>
 
@@ -28,7 +28,7 @@ export default function ImageGallery({ images, name }: { images: string[]; name:
             <button key={src} type="button" aria-label={`Show photo ${i + 1}`} aria-pressed={i === active} onClick={() => setActive(i)}
               className={`aspect-square overflow-hidden border transition ${i === active ? "border-brand-gold" : "border-slate-300 hover:border-brand-blue"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`${name} ${i + 1}`} className="h-full w-full object-contain"
+              <img src={src} alt={`${name} ${i + 1}`} className="h-full w-full object-cover"
                 onError={showPlaceholder} />
             </button>
           ))}

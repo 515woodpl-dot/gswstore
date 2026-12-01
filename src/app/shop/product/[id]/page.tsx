@@ -117,7 +117,7 @@ export default async function ProductPage({ params }: Props) {
             {galleryImages[0] && (
               <a href="#product-gallery" aria-label="View product photos" className="shrink-0 overflow-hidden border border-slate-200 bg-white lg:hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={galleryImages[0]} alt="" className="h-20 w-20 object-contain sm:h-28 sm:w-28" />
+                <img src={galleryImages[0]} alt="" className="h-20 w-20 object-cover sm:h-28 sm:w-28" />
               </a>
             )}
           </div>
@@ -178,7 +178,7 @@ export default async function ProductPage({ params }: Props) {
                 <article key={relatedItem.id} className="group overflow-hidden border border-slate-300 bg-white">
                   <Link href={`/shop/product/${relatedItem.id}`} className="block overflow-hidden bg-[#e5e1da]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={relatedItem.image_url || relatedItem.images?.[0] || placeholder} alt={relatedItem.name} className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <img src={relatedItem.image_url || relatedItem.images?.[0] || placeholder} alt={relatedItem.name} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                   </Link>
                   <div className="p-5"><p className="text-[9px] font-black uppercase tracking-[0.16em] text-brand-blue">{relatedItem.category_name}</p><h3 className="font-display mt-2 text-lg font-black uppercase text-brand-navy">{relatedItem.name}</h3><p className="mt-3 font-display text-xl font-black text-brand-gold">{formatPrice(relatedItem.sale_price ?? relatedItem.store_price)}</p></div>
                 </article>

@@ -61,9 +61,13 @@ export default async function ProductPage({ params }: Props) {
     tax_rate_percent: item!.tax_rate_percent,
   });
   const related = allItems!.filter((candidate) => candidate.category_name === item!.category_name && candidate.id !== item!.id).slice(0, 3);
-  const galleryImages = item!.images?.length ? item!.images : (item!.image_url ? [item!.image_url] : []);
+  const galleryImages = [...new Set([...(item!.image_url ? [item!.image_url] : []), ...(item!.images ?? [])])];
   const placeholder = "/brand/sps-logo-square.png";
   const productDimensions = item!.dimensions || item!.attributes?.Dimensions || item!.attributes?.Dimension || item!.attributes?.Size || "";
+
+  const attributes = Object.fromEntries(Object.entries(item!.attributes ?? {}).filter(
+    ([name, value]) => !["dimensions", "dimension", "size"].includes(name.toLowerCase()) || value !== productDimensions,
+  ));
 
   const sections = [
     {
@@ -73,7 +77,6 @@ export default async function ProductPage({ params }: Props) {
           {item!.brand && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Brand</dt><dd className="mt-1 font-bold text-brand-navy">{item!.brand}</dd></div>}
           {item!.model_number && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Model</dt><dd className="mt-1 font-bold text-brand-navy">{item!.model_number}</dd></div>}
           {item!.voltage && item!.voltage !== "N/A" && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Voltage</dt><dd className="mt-1 font-bold text-brand-navy">{item!.voltage}</dd></div>}
-          {productDimensions && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Dimensions</dt><dd className="mt-1 font-bold text-brand-navy">{productDimensions}</dd></div>}
           {item!.weight && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Weight</dt><dd className="mt-1 font-bold text-brand-navy">{item!.weight}</dd></div>}
           {item!.material && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Material</dt><dd className="mt-1 font-bold text-brand-navy">{item!.material}</dd></div>}
           {item!.sku && <div><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">SKU</dt><dd className="mt-1 font-bold text-brand-navy">{item!.sku}</dd></div>}
@@ -100,45 +103,34 @@ export default async function ProductPage({ params }: Props) {
         <span className="truncate text-brand-navy">{item!.name}</span>
       </nav>
 
-      <section className="mx-auto grid max-w-7xl items-start gap-10 px-4 pb-8 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:px-8 lg:pb-10">
-        <div className="self-start">
-          <ImageGallery images={galleryImages} name={item!.name} dimensions={productDimensions} />
-          <div className="mt-2">
-            <KeyAttributes attributes={item!.attributes} />
-            <div className="mt-6">
-              <p className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-brand-gold">Product details</p>
-              <Accordion sections={sections} defaultOpen={0} />
-            </div>
-            <div id="reviews"><ProductReviews itemId={item!.id} initialReviews={reviews!} /></div>
-          </div>
-        </div>
-
-        <div className="pt-1">
+      <section className="mx-auto grid max-w-7xl items-start gap-10 px-4 pb-8 sm:px-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-x-16 lg:px-8 lg:pb-10">
+        <div className="min-w-0 pt-1 lg:col-start-2 lg:row-start-1">
           <div className="flex items-center justify-between gap-5">
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-blue">{item!.brand || "Stone Product Supply"}</p>
-            {item!.sku && (
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">SKU {item!.sku}</p>
-                {/^SNK/i.test(item!.sku) && productDimensions ? (
-                  <span className="rounded-md border border-orange-300 bg-orange-100 px-3 py-1.5 text-base font-black leading-none text-orange-900 sm:text-lg">{productDimensions}</span>
-                ) : null}
-              </div>
+            {item!.sku && <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">SKU {item!.sku}</p>}
+          </div>
+          <div className="mt-3 flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display break-words text-[clamp(1.45rem,6vw,1.875rem)] font-black uppercase leading-[0.98] tracking-[-0.04em] text-brand-navy sm:text-[clamp(2.25rem,5vw,4.5rem)]">{item!.name}</h1>
+              {productDimensions && <p className="mt-2 text-sm font-semibold text-brand-blue">Dimensions {productDimensions}</p>}
+            </div>
+            {galleryImages[0] && (
+              <a href="#product-gallery" aria-label="View product photos" className="shrink-0 overflow-hidden border border-slate-200 bg-white lg:hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={galleryImages[0]} alt="" className="h-20 w-20 object-contain sm:h-28 sm:w-28" />
+              </a>
             )}
           </div>
-          {item!.category_name?.toLowerCase() === "sink" && productDimensions && <p className="font-display mt-4 text-xl font-black uppercase tracking-[-0.02em] text-brand-blue sm:text-2xl">Sink dimensions: {productDimensions}</p>}
-          <h1 className="font-display mt-4 text-[clamp(3.25rem,6vw,5.5rem)] font-black uppercase leading-[0.86] tracking-[-0.06em] text-brand-navy">{item!.name}</h1>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-b border-slate-300 pb-5 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
             <StockBadge status={item!.stock_status} />
             {reviewCount > 0 && <a href="#reviews" className="flex items-center gap-2 text-slate-500 hover:text-brand-gold"><Stars value={reviewAvg} /><b>{reviewAvg.toFixed(1)}</b><span>({reviewCount})</span></a>}
           </div>
 
-          {item!.description && <ProductDescription text={item!.description} />}
-
           {item!.variants?.length ? (
-            <div className="mt-7"><VariantSelector product={item!} /></div>
+            <div className="mt-5"><VariantSelector product={item!} /></div>
           ) : (
-            <div className="mt-7 border-y border-slate-300 py-6">
+            <div className="mt-5 border-y border-slate-300 py-4 sm:py-6">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-400">Counter price</p>
@@ -152,15 +144,27 @@ export default async function ProductPage({ params }: Props) {
               <AddToCartButton item={item!} />
             </div>
           )}
+        </div>
 
-          <div className="mt-6 border-l-[3px] border-emerald-600 bg-emerald-50 p-4">
-            <div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-600 text-xs font-black text-white">✓</span><p className="text-[10px] text-emerald-800"><b className="block text-xs">{item!.amount > 0 ? "Ready for pickup" : "Check availability"}</b>{stockLabel(item!.stock_status, item!.amount)} at Auburn</p></div>
+        <div id="product-gallery" className="min-w-0 self-start lg:col-start-1 lg:row-start-1">
+          <ImageGallery key={item!.id} images={galleryImages} name={item!.name} />
+          <div className="mt-2">
+            <div className="mt-6 border-l-[3px] border-emerald-600 bg-emerald-50 p-4">
+              <div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-600 text-xs font-black text-white">✓</span><p className="text-[10px] text-emerald-800"><b className="block text-xs">{item!.amount > 0 ? "Ready for pickup" : "Check availability"}</b>{stockLabel(item!.stock_status, item!.amount)} at Auburn</p></div>
+            </div>
+            <ul className="mt-5 grid gap-2 text-[10px] text-slate-500">
+              <li>↗ Order by 4 PM for same-day pickup in Auburn.</li>
+              <li>↺ Unopened items returnable within 30 days</li>
+              <li>? Product question? Call {BRAND.phone}</li>
+            </ul>
+            {item!.description && <ProductDescription text={item!.description} />}
+            <KeyAttributes attributes={attributes} />
+            <div className="mt-6">
+              <p className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-brand-gold">Product details</p>
+              <Accordion sections={sections} defaultOpen={0} />
+            </div>
+            <div id="reviews"><ProductReviews itemId={item!.id} initialReviews={reviews!} /></div>
           </div>
-          <ul className="mt-5 grid gap-2 text-[10px] text-slate-500">
-            <li>↗ Order by 4 PM for same-day pickup in Auburn.</li>
-            <li>↺ Unopened items returnable within 30 days</li>
-            <li>? Product question? Call {BRAND.phone}</li>
-          </ul>
         </div>
       </section>
 

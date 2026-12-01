@@ -58,7 +58,7 @@ export default function StoreSearch({ products }: { products: StoreSearchProduct
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
-      className="relative grid min-h-[62px] cursor-text grid-cols-[auto_1fr_auto] items-center gap-3 bg-white pl-4 focus-within:ring-0 sm:pl-6"
+      className="relative grid min-h-12 sm:min-h-14 cursor-text grid-cols-[auto_1fr_auto] items-center gap-3 bg-white pl-4 focus-within:ring-0 sm:pl-6"
     >
       <span className="text-brand-blue" aria-hidden="true">
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-[1.8]"><circle cx="10.5" cy="10.5" r="6.5" /><path strokeLinecap="round" d="m16 16 5 5" /></svg>

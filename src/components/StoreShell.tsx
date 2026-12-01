@@ -26,10 +26,12 @@ export function StoreShell({ children, categories = [], products = [], promotion
     || (typeof window !== "undefined" && (window.location.hostname.startsWith("admin.") || window.location.hostname.startsWith("alerts.")));
   if (isStaffScreen) return <>{children}</>;
 
+  const inShop = pathname === "/shop" || pathname.startsWith("/shop/");
+
   return (
     <div className="min-h-screen bg-[#fbfaf7] text-brand-navy">
       <header className="relative z-40 border-b border-[#d7dbdd] bg-[#fbfaf7]/95 backdrop-blur">
-        <div className="flex min-h-10 items-center justify-center gap-8 bg-brand-navy px-4 py-2 text-center text-[11px] text-white/75">
+        <div className="flex min-h-8 items-center justify-center gap-8 bg-brand-navy px-4 py-1.5 sm:min-h-10 text-center text-[11px] text-white/75">
           <p className="m-0 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.13)]" />
             {promotion ? <>{promotion.name}: save {promotion.percentOff}% with <b className="text-white">{promotion.code}</b></> : <>Order by 4 PM for same-day pickup in Auburn.</>}
@@ -37,32 +39,27 @@ export function StoreShell({ children, categories = [], products = [], promotion
           <a href={`tel:${SHOP_PHONE_RAW}`} className="hidden font-bold text-white hover:text-brand-gold sm:block">Need help? {SHOP_PHONE}</a>
         </div>
 
-        <div className="mx-auto flex min-h-[88px] max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:min-h-[76px] sm:gap-6 sm:px-6 lg:px-8">
           <BrandLogo href="/" className="shrink-0" compact />
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-            <Link href="/shop" className={`border-b-2 px-3 py-3 text-sm font-bold transition ${pathname.startsWith("/shop") ? "border-brand-gold text-brand-navy" : "border-transparent text-slate-600 hover:border-brand-gold"}`}>Shop</Link>
-            <Link href="/about" className={`border-b-2 px-3 py-3 text-sm font-bold transition ${pathname === "/about" ? "border-brand-gold text-brand-navy" : "border-transparent text-slate-600 hover:border-brand-gold"}`}>About</Link>
+          <nav className="flex items-center gap-1 sm:gap-3" aria-label="Primary navigation">
+            <Link href="/shop" aria-current={pathname === "/shop" ? "page" : undefined} className={`inline-flex min-h-11 items-center border-b-2 px-1.5 text-xs font-bold sm:px-3 sm:text-sm ${inShop ? "border-brand-gold text-brand-navy" : "border-transparent text-slate-600 hover:border-brand-gold"}`}>Shop</Link>
+            <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined} className={`inline-flex min-h-11 items-center border-b-2 px-1.5 text-xs font-bold sm:px-3 sm:text-sm ${pathname === "/about" ? "border-brand-gold text-brand-navy" : "border-transparent text-slate-600 hover:border-brand-gold"}`}>About</Link>
+            <Link href={user ? "/account/orders" : "/auth/login"} className="inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-xs font-bold text-slate-600 hover:text-brand-gold lg:hidden">{user ? "My orders" : "Sign in"}</Link>
           </nav>
           <div className="flex items-center gap-4">
             {user ? (
-              <div className="hidden items-center gap-3 sm:flex">
+              <div className="hidden items-center gap-3 lg:flex">
                 <Link href="/account/orders" className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-brand-gold"><AccountGlyph /> Orders</Link>
                 <button onClick={signOut} className="text-xs font-bold text-slate-500 hover:text-brand-gold">Sign out</button>
               </div>
             ) : (
-              <Link href="/auth/login" className="hidden items-center gap-2 text-xs font-bold text-slate-600 hover:text-brand-gold sm:inline-flex"><AccountGlyph /> Account</Link>
+              <Link href="/auth/login" className="hidden items-center gap-2 text-xs font-bold text-slate-600 hover:text-brand-gold lg:inline-flex"><AccountGlyph /> Account</Link>
             )}
-            <Link href="/cart" aria-label={`Cart with ${itemCount} items`} className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-brand-gold">
+            <Link href="/cart" aria-label={`Cart with ${itemCount} items`} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-bold text-slate-700 hover:text-brand-gold sm:gap-2">
               <CartGlyph /><span className="hidden sm:inline">Cart</span><b className="grid h-6 min-w-6 place-items-center rounded-full bg-brand-gold px-1.5 text-[10px] text-white">{itemCount}</b>
             </Link>
           </div>
         </div>
-
-        <nav className="flex items-center justify-center gap-8 border-t border-slate-200 bg-white px-4 py-3 lg:hidden" aria-label="Mobile navigation">
-          <Link href="/shop" className="text-xs font-bold text-slate-700 hover:text-brand-gold">Shop</Link>
-          <Link href="/about" className="text-xs font-bold text-slate-700 hover:text-brand-gold">About</Link>
-          <Link href={user ? "/account/orders" : "/auth/login"} className="text-xs font-bold text-slate-700 hover:text-brand-gold">{user ? "My orders" : "Sign in"}</Link>
-        </nav>
 
         <div className="mx-auto max-w-7xl border-x border-t border-[#d7dbdd]">
           <StoreSearch products={products} />

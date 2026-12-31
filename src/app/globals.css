@@ -87,6 +87,9 @@ textarea:focus-visible {
    When printing from the walk-in screen, hide the entire page and show
    only the #gsw-receipt element at the correct thermal-printer width. */
 @media print {
+  body:has(#catalog-print) *:not(#catalog-print):not(#catalog-print *):not(:has(#catalog-print)) { display: none !important; }
+  body:has(#catalog-print), body *:has(#catalog-print) { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  @page catalog { size: letter landscape; margin: 0; }
   /* Keep the complete ancestor chain of the printable sheet in layout.
      Hiding body children also hides nested receipts, even if they are visible. */
   body:has(#gsw-receipt) *:not(#gsw-receipt):not(#gsw-receipt *):not(:has(#gsw-receipt)),

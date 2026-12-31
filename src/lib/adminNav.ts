@@ -67,6 +67,7 @@ export const ADMIN_NAV: NavGroup[] = [
         description: "Manage stock, pricing, images, and categories",
         icon: "📦",
       },
+      { href: "/admin/catalog", label: "Print Catalog", description: "Create a folded product brochure with photos and selling prices", icon: "📖" },
       {
         href: "/admin/receiving",
         label: "Order & Receive Stock",

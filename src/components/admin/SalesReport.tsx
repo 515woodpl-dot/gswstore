@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/utils";
 import { costForSale } from "@/lib/packaging";
@@ -122,6 +122,7 @@ export default function SalesReport({
 }) {
   const router = useRouter();
   const [expanded, setExpanded] = useState<string | null>("first");
+  const [printOrder, setPrintOrder] = useState<OrderRow | null>(null);
   const [showUnsold, setShowUnsold] = useState(false);
   const [showAllOrders, setShowAllOrders] = useState(false);
   const [mobileTab, setMobileTab] = useState<"items" | "orders" | "staff">("items");
@@ -133,6 +134,17 @@ export default function SalesReport({
   const [restoringItem, setRestoringItem] = useState<string | null>(null);
   const [recoveryMessage, setRecoveryMessage] = useState<Record<string, string>>({});
   const [saleKind, setSaleKind] = useState<SaleKindFilter>("all");
+
+  useEffect(() => {
+    if (!printOrder) return;
+    const clearPrintOrder = () => setPrintOrder(null);
+    window.addEventListener("afterprint", clearPrintOrder);
+    const timer = window.setTimeout(() => window.print(), 100);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("afterprint", clearPrintOrder);
+    };
+  }, [printOrder]);
   const testFilteredOrders = useMemo(
     () => showTests ? allOrders : allOrders.filter((order) => !order.is_test),
     [allOrders, showTests],
@@ -549,10 +561,13 @@ export default function SalesReport({
                 </button>
                 {isOpen && (
                   <div className="border-t border-[#eef0f2] bg-[#fbfaf8] px-4 py-4">
-                    <div className="mb-3 flex flex-wrap gap-2 text-xs font-bold uppercase">
+                    <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase">
                       <span className="rounded-md bg-white px-2.5 py-1.5 text-[#5b6678] ring-1 ring-[#e6e8ec]">{order.buyer_type === "company" ? "Company" : "Personal"}</span>
                       <span className="rounded-md bg-white px-2.5 py-1.5 text-[#5b6678] ring-1 ring-[#e6e8ec]">{order.tax_city || "No city"} {order.tax_zip || ""} · {money(order.tax_total || 0)} tax</span>
                       {order.is_test && <span className="rounded-md bg-violet-100 px-2.5 py-1.5 text-violet-700">Test</span>}
+                      <button type="button" onClick={() => setPrintOrder(order)} className="ml-auto min-h-11 rounded-xl bg-[#b4532f] px-4 text-sm font-bold normal-case text-white hover:bg-[#963f22]">
+                        🖨 Print order
+                      </button>
                     </div>
                     <div className="space-y-2">{order.order_items.map((item) => <CompactOrderItem key={item.id} item={item} order={order} onSaved={() => router.refresh()} />)}</div>
                     {(returnAmounts[order.id] || 0) > 0 && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Returned items total {money(returnAmounts[order.id])}. The register payment was not changed; reconcile any customer refund separately.</p>}
@@ -576,6 +591,37 @@ export default function SalesReport({
 
   return (
     <div className="admin-dashboard mx-auto max-w-[1680px] px-4 py-5 sm:px-6 lg:px-8">
+      <style>{`
+        @media print {
+          html, body { height: auto !important; overflow: visible !important; }
+          body * { visibility: hidden !important; }
+          #sales-order-print, #sales-order-print * { visibility: visible !important; }
+          #sales-order-print { display: block !important; position: absolute; inset: 0; width: 100%; padding: 24px; color: #111827; background: white; }
+        }
+      `}</style>
+      {printOrder && <section id="sales-order-print" className="hidden" aria-label="Printable order">
+        <header className="border-b-2 border-slate-900 pb-4">
+          <p className="text-sm font-bold uppercase tracking-widest text-slate-500">GSW Store · Order</p>
+          <h1 className="mt-2 font-mono text-2xl font-black">{printOrder.order_number}</h1>
+          <p className="mt-1 text-sm">{new Date(printOrder.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+        </header>
+        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+          <p><strong>Sale:</strong> {printOrder.source === "walk_in" ? "Walk-in" : printOrder.source === "manual" ? "Manual" : printOrder.source === "admin_payment_link" ? "Payment link" : "Online"}</p>
+          <p><strong>Purchase for:</strong> {printOrder.buyer_type === "company" ? "Company" : "Personal"}</p>
+          {printOrder.sold_by_name && <p><strong>Sold by:</strong> {printOrder.sold_by_name}</p>}
+          {printOrder.tax_city && <p><strong>Location:</strong> {printOrder.tax_city} {printOrder.tax_zip}</p>}
+        </div>
+        <table className="mt-6 w-full border-collapse text-sm">
+          <thead><tr className="border-b border-slate-400 text-left"><th className="py-2">Item</th><th className="py-2 text-right">Qty</th><th className="py-2 text-right">Each</th><th className="py-2 text-right">Amount</th></tr></thead>
+          <tbody>{printOrder.order_items.map((item) => <tr key={item.id} className="border-b border-slate-200"><td className="py-3 pr-3">{item.name}{item.sku ? <span className="block text-xs text-slate-500">SKU {item.sku}</span> : null}</td><td className="py-3 text-right">{item.quantity}</td><td className="py-3 text-right">{money(Number(item.unit_price))}</td><td className="py-3 text-right">{money(Number(item.unit_price) * item.quantity)}</td></tr>)}</tbody>
+        </table>
+        <div className="ml-auto mt-5 w-full max-w-xs space-y-2 text-sm">
+          <div className="flex justify-between"><span>Subtotal</span><span>{money(printOrder.order_items.reduce((sum, item) => sum + Number(item.unit_price) * item.quantity, 0))}</span></div>
+          <div className="flex justify-between"><span>Tax</span><span>{money(Number(printOrder.tax_total) || 0)}</span></div>
+          <div className="flex justify-between border-t-2 border-slate-900 pt-2 text-lg font-black"><span>Total</span><span>{money(Number(printOrder.total) || 0)}</span></div>
+        </div>
+        <p className="mt-8 border-t border-slate-300 pt-3 text-xs text-slate-500">Payment: {printOrder.payment_method === "square" ? "Square" : printOrder.payment_method === "legacy_unknown" ? "Legacy / unknown" : printOrder.payment_method}</p>
+      </section>}
       {confirmingRepairCosts && <div role="alertdialog" aria-labelledby="repair-costs-title" aria-describedby="repair-costs-description" className="fixed inset-x-4 bottom-4 z-[100] mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-2xl border border-white/20 bg-[#0f172a] p-4 text-white shadow-2xl sm:bottom-6">
         <div className="min-w-0 flex-1"><p id="repair-costs-title" className="font-bold">Repair historical costs?</p><p id="repair-costs-description" className="mt-1 text-sm text-white/85">This estimates missing costs from each product&apos;s current average landed cost. Existing recorded costs are kept.</p></div>
         <button type="button" onClick={() => setConfirmingRepairCosts(false)} className="min-h-11 rounded-lg border border-white/40 px-4 font-bold text-white">Cancel</button>

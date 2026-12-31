@@ -61,13 +61,27 @@ export async function middleware(request: NextRequest) {
         getAll() { return request.cookies.getAll(); },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = newResponse();
+          response = copyCookies(response, newResponse());
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
     },
   );
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+  // A revoked or missing refresh token cannot recover on a later request.
+  // Expire only this project's session cookies; transient network failures
+  // must leave the session intact so they can be retried.
+  if (authError && ["refresh_token_not_found", "refresh_token_already_used", "session_not_found"].includes(authError.code || "")) {
+    const project = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname.split(".")[0];
+    const sessionCookie = `sb-${project}-auth-token`;
+    for (const { name } of request.cookies.getAll()) {
+      if (name === sessionCookie || name.startsWith(`${sessionCookie}.`)) {
+        request.cookies.delete(name);
+        response.cookies.set(name, "", { ...authCookieOptions, maxAge: 0 });
+      }
+    }
+  }
 
   if (user) {
     const activity = await verifyActivityToken(request.cookies.get(ACTIVITY_COOKIE)?.value, user.id);

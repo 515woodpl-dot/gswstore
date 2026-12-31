@@ -87,9 +87,28 @@ textarea:focus-visible {
    When printing from the walk-in screen, hide the entire page and show
    only the #gsw-receipt element at the correct thermal-printer width. */
 @media print {
-  body > * { display: none !important; }
-  #__next > * { display: none !important; }
+  /* Keep the complete ancestor chain of the printable sheet in layout.
+     Hiding body children also hides nested receipts, even if they are visible. */
+  body:has(#gsw-receipt) *:not(#gsw-receipt):not(#gsw-receipt *):not(:has(#gsw-receipt)),
+  body:has(#sales-order-print) *:not(#sales-order-print):not(#sales-order-print *):not(:has(#sales-order-print)) {
+    display: none !important;
+  }
+  body:has(#gsw-receipt), body:has(#sales-order-print),
+  body *:has(#gsw-receipt), body *:has(#sales-order-print) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #sales-order-print {
+    display: block !important;
+    color: #111827;
+    background: white;
+  }
   #gsw-receipt {
+    page: receipt;
     display: block !important;
     width: 72mm;          /* standard 80mm thermal roll, ~72mm printable */
     margin: 0 auto;
@@ -97,8 +116,11 @@ textarea:focus-visible {
     line-height: 1.4;
     color: #000;
   }
-  /* Hide browser headers/footers */
   @page {
+    size: auto;
+    margin: 12mm;
+  }
+  @page receipt {
     size: 80mm auto;
     margin: 4mm;
   }

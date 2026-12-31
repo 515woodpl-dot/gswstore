@@ -591,14 +591,6 @@ export default function SalesReport({
 
   return (
     <div className="admin-dashboard mx-auto max-w-[1680px] px-4 py-5 sm:px-6 lg:px-8">
-      <style>{`
-        @media print {
-          html, body { height: auto !important; overflow: visible !important; }
-          body * { visibility: hidden !important; }
-          #sales-order-print, #sales-order-print * { visibility: visible !important; }
-          #sales-order-print { display: block !important; position: absolute; inset: 0; width: 100%; padding: 24px; color: #111827; background: white; }
-        }
-      `}</style>
       {printOrder && <section id="sales-order-print" className="hidden" aria-label="Printable order">
         <header className="border-b-2 border-slate-900 pb-4">
           <p className="text-sm font-bold uppercase tracking-widest text-slate-500">GSW Store · Order</p>

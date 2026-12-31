@@ -39,7 +39,6 @@
 .product h3 { font-size: var(--catalog-font, 10px); font-weight: 700; line-height: 1.3; margin: 1mm 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .price { font-size: calc(var(--catalog-font, 10px) * 1.65); font-weight: 900; color: #b84a24; line-height: 1.1; margin-top: 1mm; }
 .price small { font-weight: 400; font-size: 8px; color: #5b6678; }
-.sku { font-size: 7px; color: #5b6678; margin-top: 1mm; }
 .panelFooter { display: flex; justify-content: space-between; gap: 10px; font-size: 8px; border-top: 1px solid #d7dbdd; padding-top: 3mm; color: #5b6678; }
 .spacerPanel { margin: auto 0; }
 .spacerPanel h2 { font-size: 30px; font-weight: 900; line-height: 1.2; margin-bottom: 5mm; }
@@ -55,3 +54,29 @@
 .compactCover { border-bottom: 1px solid #d7dbdd; padding: 4mm 0; }
 .compactCover h2 { font-size: 23px; line-height: 1.1; font-weight: 900; letter-spacing: -.04em; }
 .compactCover p { margin-top: 2mm; font-size: 9px; color: #315e7b; }
+.categorySections { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4mm; padding: 4mm 0; }
+.categorySection { min-height: 0; display: flex; flex-direction: column; }
+.categoryHeading { font-size: 12px; line-height: 1.2; font-weight: 800; color: #315e7b; padding-bottom: 2mm; border-bottom: 1px solid #d7dbdd; }
+.categorySection .productGrid { padding: 2mm 0 0; gap: 3mm; }
+.productInfo { flex-shrink: 0; }
+.optionProduct { grid-column: 1 / -1; display: grid; grid-template-columns: 30% 1fr; gap: 4mm; align-items: stretch; }
+.options { width: 100%; margin-top: 2mm; font-size: 9px; border-collapse: collapse; }
+.options th { color: #315e7b; font-size: 8px; text-align: left; font-weight: 700; padding: 1mm 0; }
+.options td { border-top: 1px solid #e6e8ec; padding: 1.5mm 0; }
+.options td:last-child, .options th:last-child { text-align: right; }
+.options td:last-child { font-weight: 800; color: #b84a24; white-space: nowrap; }
+.options small { display: block; font-size: 7px; color: #5b6678; }
+.editorialCover { background: #13212c; color: white; display: flex; flex-direction: column; border-top: 3mm solid #d95b2e; padding: 8mm; }
+.coverBrand { font-size: 18px; line-height: 1.2; font-weight: 800; }
+.coverBrand span { display: block; color: #d7dbdd; font-size: 7px; font-weight: 400; letter-spacing: .18em; margin-top: 3mm; }
+.coverCopy { margin-top: 9mm; }
+.coverCopy h2 { font-size: 33px; line-height: 1.06; font-weight: 900; letter-spacing: -.04em; margin: 3mm 0; }
+.coverCopy p { font-size: 10px; color: #d7dbdd; }
+.coverRule { width: 15mm; height: 2px; margin: 4mm 0; background: #d95b2e; }
+.coverArtwork { flex: 1; min-height: 0; margin-top: 6mm; position: relative; overflow: hidden; }
+.coverArtwork img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.coverFoot { display: flex; flex-direction: column; gap: 2mm; padding-top: 4mm; font-size: 8px; }
+.coverFoot strong { letter-spacing: .13em; }
+.coverFoot span { color: #d7dbdd; }
+
+.optionProduct .productPhoto { height: 45mm; max-height: 100%; align-self: start; }
